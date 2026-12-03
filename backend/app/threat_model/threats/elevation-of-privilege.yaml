@@ -1,0 +1,67 @@
+# STRIDE: Elevation of privilege. Covers unapproved writes, token passthrough, role claims and default access.
+category: elevation-of-privilege
+threats:
+  - id: T-E-01
+    title: A model-proposed write action runs without human approval
+    severity: critical
+    owasp_llm: [LLM06]
+    assets: [A3]
+    boundaries: [TB3, TB4]
+    flows: [F6, F7]
+    components: [C4, C6, C5]
+    scenario: The model proposes closing a ticket or sending email. Nothing in the path requires a person to approve the side effect.
+    mitigations:
+      - id: MIT-E-01a
+        control: Write tools require a recorded human approval before the gate forwards the call.
+        test_ref: tests/unit/test_policy.py::test_write_tool_requires_human_approval
+      - id: MIT-E-01b
+        control: A design that gives a write tool without approval is flagged as excessive agency.
+        test_ref: tests/unit/test_assessment.py::test_write_tool_without_approval_is_flagged
+  - id: T-E-02
+    title: Caller token forwarded to a downstream tool enables confused-deputy calls
+    severity: high
+    owasp_llm: [LLM06]
+    assets: [A2, A3]
+    boundaries: [TB3, TB4]
+    flows: [F7]
+    components: [C4, C6]
+    scenario: The orchestrator passes the caller's token to a tool server, which then trusts it and acts with the caller's authority on a different resource.
+    mitigations:
+      - id: MIT-E-02a
+        control: Downstream calls carry the service credential and a hashed subject only. Caller tokens are never forwarded.
+        test_ref: tests/unit/test_policy.py::test_caller_token_is_never_forwarded
+      - id: MIT-E-02b
+        control: Downstream responses cannot request new credentials. The orchestrator never adopts them.
+        test_ref: tests/unit/test_policy.py::test_downstream_headers_contain_no_inbound_credentials
+  - id: T-E-03
+    title: Viewer escalates to analyst by changing a role in the request
+    severity: high
+    owasp_llm: []
+    assets: [A3, A5]
+    boundaries: [TB2, TB3]
+    flows: [F2]
+    components: [C2, C3]
+    scenario: A read-only identity sends a role field in a body or changes a header, hoping to reach an assessment write route.
+    mitigations:
+      - id: MIT-E-03a
+        control: Roles come only from the key mapping. Viewers cannot call write routes.
+        test_ref: tests/integration/test_api.py::test_viewer_cannot_create_assessment
+      - id: MIT-E-03b
+        control: A role claim in a request body is refused by the contract.
+        test_ref: tests/adversarial/test_tenant_and_roles.py::test_body_role_claim_is_rejected
+  - id: T-E-04
+    title: A route or action that nobody listed is reachable by default
+    severity: high
+    owasp_llm: [LLM06]
+    assets: [A3]
+    boundaries: [TB2, TB3]
+    flows: [F2, F7]
+    components: [C2, C4]
+    scenario: A newly added action has no policy entry and is therefore allowed because the gate defaults to permit.
+    mitigations:
+      - id: MIT-E-04a
+        control: Authorization is deny by default. An action absent from the policy table is refused.
+        test_ref: tests/unit/test_policy.py::test_unknown_action_is_denied
+      - id: MIT-E-04b
+        control: Every route names an action, and a test checks each name against the policy table.
+        test_ref: tests/unit/test_policy.py::test_every_route_has_a_policy_entry

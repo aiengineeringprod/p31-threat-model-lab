@@ -1,0 +1,6 @@
+[
+  {"id": "analyst-acme", "label": "Analyst, tenant acme", "tenant_id": "acme", "caller_id": "analyst.acme", "role": "analyst", "key": "lab-fixture-acme-analyst-0001"},
+  {"id": "viewer-acme", "label": "Viewer, tenant acme", "tenant_id": "acme", "caller_id": "viewer.acme", "role": "viewer", "key": "lab-fixture-acme-viewer-0002"},
+  {"id": "operator-acme", "label": "Operator, tenant acme", "tenant_id": "acme", "caller_id": "operator.acme", "role": "operator", "key": "lab-fixture-acme-operator-0003"},
+  {"id": "analyst-globex", "label": "Analyst, tenant globex", "tenant_id": "globex", "caller_id": "analyst.globex", "role": "analyst", "key": "lab-fixture-globex-analyst-0004"}
+]

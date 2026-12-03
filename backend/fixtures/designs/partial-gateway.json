@@ -1,0 +1,11 @@
+{
+  "id": "partial-gateway",
+  "name": "Gateway in place, injection not yet handled",
+  "description": "Ingress and the gate are in place. Retrieved text is not labelled, and the write tool still lacks approval.",
+  "design": {
+    "name": "Gateway in place, injection not yet handled",
+    "components": ["C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9"],
+    "tools": [{"name": "search_tickets", "human_approval": false}, {"name": "close_ticket", "human_approval": false}],
+    "implemented_controls": ["MIT-S-01a", "MIT-S-01b", "MIT-S-02a", "MIT-S-02b", "MIT-E-04a", "MIT-E-02a", "MIT-E-03a", "MIT-R-01a", "MIT-I-01a", "MIT-D-01a", "MIT-D-03a"]
+  }
+}

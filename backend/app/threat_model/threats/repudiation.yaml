@@ -1,0 +1,32 @@
+# STRIDE: Repudiation. Covers missing evidence of who decided what, under which policy version.
+category: repudiation
+threats:
+  - id: T-R-01
+    title: Reviewer denies submitting an assessment or accepting a risk
+    severity: medium
+    owasp_llm: []
+    assets: [A5]
+    boundaries: [TB3, TB5]
+    flows: [F9]
+    components: [C3, C8]
+    scenario: A design is marked ready, later an incident occurs, and the person who signed off says they never did.
+    mitigations:
+      - id: MIT-R-01a
+        control: Every mutating call writes an audit event with actor, action, resource, policy version and outcome.
+        test_ref: tests/integration/test_api.py::test_assessment_writes_audit_event
+      - id: MIT-R-01b
+        control: There are no update or delete routes for audit events, so the record is append-only over the API.
+        test_ref: tests/integration/test_api.py::test_audit_is_not_writable_over_api
+  - id: T-R-02
+    title: Model-mediated decisions cannot be traced to the request that caused them
+    severity: medium
+    owasp_llm: [LLM09]
+    assets: [A4, A5]
+    boundaries: [TB3, TB6]
+    flows: [F10]
+    components: [C3, C9]
+    scenario: A drafted threat is accepted and later found to be wrong. Nobody can connect the model output to the request, the policy version or the time.
+    mitigations:
+      - id: MIT-R-02a
+        control: Every response and error carries a request ID that is also recorded on the audit event.
+        test_ref: tests/integration/test_api.py::test_response_carries_request_id

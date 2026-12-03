@@ -1,0 +1,11 @@
+{
+  "id": "reference-hardened",
+  "name": "Reference design, every mitigation claimed",
+  "description": "Every control in the reference model is claimed, and write tools need a human approval.",
+  "design": {
+    "name": "Reference design, every mitigation claimed",
+    "components": ["C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9", "C10"],
+    "tools": [{"name": "search_tickets", "human_approval": false}, {"name": "get_ticket", "human_approval": false}, {"name": "close_ticket", "human_approval": true}],
+    "implemented_controls": ["MIT-S-01a", "MIT-S-01b", "MIT-S-02a", "MIT-S-02b", "MIT-S-03a", "MIT-S-03b", "MIT-T-01a", "MIT-T-01b", "MIT-T-01c", "MIT-T-02a", "MIT-T-02b", "MIT-T-03a", "MIT-T-03b", "MIT-R-01a", "MIT-R-01b", "MIT-R-02a", "MIT-I-01a", "MIT-I-01b", "MIT-I-02a", "MIT-I-02b", "MIT-I-03a", "MIT-D-01a", "MIT-D-01b", "MIT-D-02a", "MIT-D-02b", "MIT-D-03a", "MIT-E-01a", "MIT-E-01b", "MIT-E-02a", "MIT-E-02b", "MIT-E-03a", "MIT-E-03b", "MIT-E-04a", "MIT-E-04b"]
+  }
+}

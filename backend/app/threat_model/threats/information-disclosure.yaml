@@ -1,0 +1,48 @@
+# STRIDE: Information disclosure. Covers cross-tenant reads, secrets in telemetry and prompt leakage.
+category: information-disclosure
+threats:
+  - id: T-I-01
+    title: Cross-tenant read by guessing or replaying object identifiers
+    severity: critical
+    owasp_llm: []
+    assets: [A1, A5]
+    boundaries: [TB2, TB5]
+    flows: [F2, F9]
+    components: [C2, C8]
+    scenario: A tenant guesses an assessment identifier, or replays an idempotency key, to read another tenant's design and verdict.
+    mitigations:
+      - id: MIT-I-01a
+        control: Every query filters on the tenant from the key. A foreign object returns not-found, not forbidden.
+        test_ref: tests/integration/test_api.py::test_cross_tenant_assessment_is_not_found
+      - id: MIT-I-01b
+        control: Idempotency records are scoped per tenant, so one tenant cannot replay another's stored response.
+        test_ref: tests/integration/test_api.py::test_idempotency_keys_are_tenant_scoped
+  - id: T-I-02
+    title: Secrets or personal data written to logs, audit detail or spans
+    severity: high
+    owasp_llm: [LLM02]
+    assets: [A2, A4]
+    boundaries: [TB3, TB6]
+    flows: [F10]
+    components: [C3, C9]
+    scenario: A request body containing a token or a personal note is logged verbatim by a debug statement or stored in the audit detail.
+    mitigations:
+      - id: MIT-I-02a
+        control: Secret-named fields are removed before logging, and free text is replaced by a hash.
+        test_ref: tests/unit/test_redaction.py::test_secret_fields_are_redacted
+      - id: MIT-I-02b
+        control: The audit detail stores a hash of the request body, never the body itself.
+        test_ref: tests/unit/test_redaction.py::test_audit_detail_holds_hash_not_body
+  - id: T-I-03
+    title: Prompt or policy template leaks through a drafter response
+    severity: medium
+    owasp_llm: [LLM07]
+    assets: [A4, A6]
+    boundaries: [TB4, TB3]
+    flows: [F5, F6]
+    components: [C3, C5]
+    scenario: A crafted description asks the drafter to repeat its instructions. The response includes internal template text.
+    mitigations:
+      - id: MIT-I-03a
+        control: Responses are typed. Prompt templates and policy internals are not fields of any response.
+        test_ref: tests/adversarial/test_injection_and_tampering.py::test_draft_does_not_echo_prompt_template

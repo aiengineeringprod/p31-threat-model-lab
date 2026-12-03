@@ -1,0 +1,32 @@
+# Trust boundaries and the zones that draw them. Geometry is in the 1000 x 620 diagram viewBox.
+boundaries:
+  - id: TB1
+    name: Internet and user browser
+    description: Untrusted. Anything a person or a browser sends is a claim until authenticated.
+    zone: {x: 10, y: 50, w: 200, h: 540}
+    trust: untrusted
+  - id: TB2
+    name: "Edge: ingress and authentication"
+    description: TLS ends here. Tokens are verified and the tenant scope is established.
+    zone: {x: 230, y: 50, w: 190, h: 540}
+    trust: edge
+  - id: TB3
+    name: "Trusted core: orchestrator and policy gate"
+    description: Owns state, budgets and deadlines. Every proposed action passes the policy gate.
+    zone: {x: 440, y: 50, w: 190, h: 300}
+    trust: trusted
+  - id: TB4
+    name: "External providers: model and tool servers"
+    description: Outside the organisation. Responses are proposals, validated before use.
+    zone: {x: 650, y: 50, w: 340, h: 300}
+    trust: external
+  - id: TB5
+    name: "Data plane: retrieval index and state store"
+    description: Holds tenant data. Access is tenant-filtered at the store.
+    zone: {x: 440, y: 370, w: 210, h: 220}
+    trust: data
+  - id: TB6
+    name: Observability and governance
+    description: Receives redacted telemetry and the versioned threat model. No tenant content.
+    zone: {x: 650, y: 370, w: 340, h: 220}
+    trust: observability

@@ -1,0 +1,11 @@
+{
+  "id": "baseline-agent",
+  "name": "Baseline agent, no controls claimed",
+  "description": "A first draft. It exposes a write tool without approval and claims no mitigations.",
+  "design": {
+    "name": "Baseline agent, no controls claimed",
+    "components": ["C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8"],
+    "tools": [{"name": "search_tickets", "human_approval": false}, {"name": "close_ticket", "human_approval": false}],
+    "implemented_controls": []
+  }
+}

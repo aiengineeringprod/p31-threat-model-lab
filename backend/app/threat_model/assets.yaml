@@ -1,0 +1,33 @@
+# Assets of the reference agentic system (the system being threat-modelled, not this lab).
+model_id: reference-agentic-research-assistant
+model_name: Reference agentic research assistant
+model_version: "2026.12.1"
+assets:
+  - id: A1
+    name: Tenant documents and retrieved content
+    classification: confidential
+    description: Documents a tenant uploads or the retriever returns. Their text is untrusted as instructions.
+  - id: A2
+    name: Caller credentials and bearer tokens
+    classification: secret
+    description: Access tokens and API keys. Never forwarded downstream and never written to logs.
+  - id: A3
+    name: Tool side-effect authority
+    classification: critical
+    description: The right to change external systems, such as closing tickets or sending email.
+  - id: A4
+    name: Prompts, model proposals and outputs
+    classification: confidential
+    description: May contain personal data. Retained only as a hash or a bounded summary.
+  - id: A5
+    name: Audit log integrity
+    classification: critical
+    description: The record of who asked for what, under which policy version, and with which outcome.
+  - id: A6
+    name: Threat model and mitigation records
+    classification: internal
+    description: The versioned model files and the validator report that claim which controls exist.
+  - id: A7
+    name: Compute and dependency budget
+    classification: internal
+    description: Model tokens, deadlines and retry budgets that keep one request from starving others.

@@ -1,0 +1,24 @@
+# Data-flow diagram of the reference system. Each flow lists the boundaries it crosses.
+components:
+  - {id: C1, name: User browser, kind: client, boundary: TB1, x: 110, y: 290}
+  - {id: C2, name: API ingress, kind: service, boundary: TB2, x: 325, y: 290}
+  - {id: C3, name: Orchestrator, kind: service, boundary: TB3, x: 535, y: 150}
+  - {id: C4, name: Policy gate and tool gateway, kind: control, boundary: TB3, x: 535, y: 255}
+  - {id: C5, name: Model provider, kind: external, boundary: TB4, x: 815, y: 130}
+  - {id: C6, name: Tool servers, kind: external, boundary: TB4, x: 815, y: 255}
+  - {id: C7, name: Retrieval index, kind: data, boundary: TB5, x: 535, y: 480}
+  - {id: C8, name: State and audit store, kind: data, boundary: TB5, x: 535, y: 555}
+  - {id: C9, name: Telemetry collector, kind: observability, boundary: TB6, x: 815, y: 480}
+  - {id: C10, name: Threat model files and validator, kind: governance, boundary: TB6, x: 815, y: 555}
+flows:
+  - {id: F1, from: C1, to: C2, label: "task request with bearer token", crosses: [TB1, TB2], data: A2}
+  - {id: F2, from: C2, to: C3, label: "authenticated task with tenant scope", crosses: [TB2, TB3], data: A1}
+  - {id: F3, from: C3, to: C7, label: "tenant-filtered retrieval query", crosses: [TB3, TB5], data: A1}
+  - {id: F4, from: C7, to: C3, label: "retrieved chunks (untrusted)", crosses: [TB5, TB3], data: A1}
+  - {id: F5, from: C3, to: C5, label: "prompt and context", crosses: [TB3, TB4], data: A4}
+  - {id: F6, from: C5, to: C4, label: "proposed tool call", crosses: [TB4, TB3], data: A4}
+  - {id: F7, from: C4, to: C6, label: "authorised tool call with service credential", crosses: [TB3, TB4], data: A3}
+  - {id: F8, from: C6, to: C4, label: "tool result", crosses: [TB4, TB3], data: A1}
+  - {id: F9, from: C3, to: C8, label: "state, idempotency and audit writes", crosses: [TB3, TB5], data: A5}
+  - {id: F10, from: C3, to: C9, label: "redacted spans and metrics", crosses: [TB3, TB6], data: A7}
+  - {id: F11, from: C10, to: C4, label: "versioned policy and model digest", crosses: [TB6, TB3], data: A6}

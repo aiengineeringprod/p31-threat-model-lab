@@ -1,0 +1,37 @@
+# Residual risks: what remains after the mitigations, who accepts it, and the human path.
+risks:
+  - id: RR-01
+    title: Model reasoning can still be swayed by injected text
+    threat_ids: [T-T-01]
+    rationale: The gate limits what a swayed model can do, but it cannot stop the model from proposing a harmful but allowed read.
+    owner_role: security reviewer
+    review_by: "2027-03-31"
+    human_path: A reviewer inspects audit events for unexpected tool proposals and can suspend the tool registry entry.
+  - id: RR-02
+    title: Token revocation takes effect only at the next validation
+    threat_ids: [T-S-01]
+    rationale: Stateless validation accepts a revoked token until it expires. Expiry is kept short to bound the window.
+    owner_role: platform operator
+    review_by: "2027-03-31"
+    human_path: An operator rotates the signing key and forces re-authentication.
+  - id: RR-03
+    title: Retrieval tenant filtering is not exercised by this lab
+    threat_ids: [T-I-01]
+    rationale: The lab has no retrieval index. The reference system's retrieval filter is documented but unverified here.
+    owner_role: application engineer
+    review_by: "2027-01-31"
+    human_path: Treat the reference retrieval filter as unverified until its own integration test exists.
+  - id: RR-04
+    title: Sampled telemetry can drop evidence of rare events
+    threat_ids: [T-R-02]
+    rationale: Sampling keeps cost bounded but may omit a single denied request. The audit table is not sampled.
+    owner_role: platform operator
+    review_by: "2027-06-30"
+    human_path: The audit log is the source of truth for decisions; traces are supporting evidence.
+  - id: RR-05
+    title: Network-layer flooding is outside the application
+    threat_ids: [T-D-02]
+    rationale: Application deadlines and bounded retries do not stop volumetric floods at the network edge.
+    owner_role: platform operator
+    review_by: "2027-06-30"
+    human_path: The edge provider's rate controls and an on-call runbook handle volumetric events.

@@ -1,0 +1,51 @@
+# STRIDE: Spoofing. Defensive scenarios only. Each mitigation names a test that verifies the control.
+category: spoofing
+threats:
+  - id: T-S-01
+    title: Forged, expired or wrong-audience bearer token presented at ingress
+    severity: high
+    owasp_llm: []
+    assets: [A2]
+    boundaries: [TB1, TB2]
+    flows: [F1]
+    components: [C1, C2]
+    scenario: A caller presents a token signed with unknown key material, issued for another audience, or already expired. The goal is to reach the orchestrator as an identity it does not hold.
+    mitigations:
+      - id: MIT-S-01a
+        control: Verify key material, issuer, audience and expiry before any claim is trusted.
+        test_ref: tests/unit/test_policy.py::test_unknown_api_key_is_refused
+      - id: MIT-S-01b
+        control: Refuse empty or malformed credentials before any lookup, so they map to no principal.
+        test_ref: tests/unit/test_policy.py::test_empty_or_malformed_key_is_refused
+  - id: T-S-02
+    title: Tenant identity supplied in the request body or a header
+    severity: critical
+    owasp_llm: []
+    assets: [A1, A5]
+    boundaries: [TB2, TB3]
+    flows: [F2]
+    components: [C2, C3]
+    scenario: A caller adds a tenant_id field, or a tenant header, hoping the service will scope its work to another tenant.
+    mitigations:
+      - id: MIT-S-02a
+        control: The tenant comes from the verified key only. A request body that names a tenant is refused.
+        test_ref: tests/adversarial/test_tenant_and_roles.py::test_body_tenant_is_rejected
+      - id: MIT-S-02b
+        control: Tenant headers are ignored by every route; the key mapping is the only source of scope.
+        test_ref: tests/integration/test_api.py::test_header_tenant_override_is_ignored
+  - id: T-S-03
+    title: Rogue tool server impersonates a registered tool
+    severity: high
+    owasp_llm: [LLM03]
+    assets: [A3]
+    boundaries: [TB3, TB4]
+    flows: [F7, F8]
+    components: [C4, C6]
+    scenario: A tool endpoint answers under the name of a trusted tool and returns instructions or data that the orchestrator would act on.
+    mitigations:
+      - id: MIT-S-03a
+        control: Only tools in the reference registry are callable. Names are pinned and unknown names are denied.
+        test_ref: tests/unit/test_policy.py::test_unknown_tool_is_refused
+      - id: MIT-S-03b
+        control: The registry carries a version, so a changed tool contract is visible in the audit trail.
+        test_ref: tests/unit/test_policy.py::test_registry_versions_are_pinned

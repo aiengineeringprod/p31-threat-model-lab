@@ -1,0 +1,48 @@
+# STRIDE: Denial of service. Covers oversized input, runaway model calls and retry storms.
+category: denial-of-service
+threats:
+  - id: T-D-01
+    title: Oversized input or runaway model calls exhaust the token budget
+    severity: high
+    owasp_llm: [LLM10]
+    assets: [A7]
+    boundaries: [TB1, TB4]
+    flows: [F1, F5]
+    components: [C1, C5]
+    scenario: A caller submits very large descriptions in a loop so that model spend and queueing delay affect every tenant.
+    mitigations:
+      - id: MIT-D-01a
+        control: Inputs are length-bounded at the contract, and oversize is refused with a validation error.
+        test_ref: tests/adversarial/test_injection_and_tampering.py::test_oversized_description_is_rejected
+      - id: MIT-D-01b
+        control: Every model call runs under one deadline. Expiry is reported as dependency_timeout.
+        test_ref: tests/unit/test_drafts.py::test_azure_deadline_maps_to_dependency_timeout
+  - id: T-D-02
+    title: A slow or failing dependency triggers retry storms
+    severity: high
+    owasp_llm: [LLM10]
+    assets: [A7]
+    boundaries: [TB3, TB4]
+    flows: [F5, F7]
+    components: [C3, C5, C6]
+    scenario: A provider returns throttling responses. Every caller retries at once and the outage deepens.
+    mitigations:
+      - id: MIT-D-02a
+        control: Retries are bounded by count and applied only to throttling and transient server errors.
+        test_ref: tests/unit/test_drafts.py::test_azure_retries_are_bounded
+      - id: MIT-D-02b
+        control: A write whose outcome is unknown is reported as unknown_remote_outcome and is never retried blindly.
+        test_ref: tests/unit/test_service.py::test_slow_persist_reports_unknown_outcome
+  - id: T-D-03
+    title: Oversized structured design exhausts validation time or memory
+    severity: medium
+    owasp_llm: []
+    assets: [A7]
+    boundaries: [TB2]
+    flows: [F2]
+    components: [C2]
+    scenario: A design lists thousands of components or controls to make the assessment loop slow.
+    mitigations:
+      - id: MIT-D-03a
+        control: List fields have maximum lengths, and unknown fields are refused before any assessment logic runs.
+        test_ref: tests/unit/test_contracts.py::test_design_list_bounds
