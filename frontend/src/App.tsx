@@ -9,13 +9,14 @@ import ApiExplorer from "./ApiExplorer";
 import Coverage from "./Coverage";
 import Knowledge from "./Knowledge";
 import Quiz from "./Quiz";
+import BookLink from "./BookLink";
 import ThreatRegister from "./ThreatRegister";
 import TrustBoundaries from "./TrustBoundaries";
 import Validator from "./Validator";
 import type { CoverageView, DesignSummary, Identity, ModelView, Session, ThreatSummary, ValidationView } from "./types";
 
 const workspacePages = ["Trust Boundaries", "Threat Register", "Coverage", "Assess Design", "Validator", "Audit"];
-const knowledgePages = ["About this Project", "Code Explained", "Tools & Frameworks", "Term Glossary", "API Explorer"];
+const knowledgePages = ["About this Project", "From the Book", "Code Explained", "Tools & Frameworks", "Term Glossary", "API Explorer"];
 const pageIcons: Record<string, typeof Info> = {
   "Trust Boundaries": Network, "Threat Register": Target, Coverage: Gauge, "Assess Design": FlaskConical,
   Validator: FileCheck2, Audit: Activity, "About this Project": Info, "Code Explained": Code2,
@@ -127,7 +128,8 @@ export default function App() {
             <Knowledge page={page} module={codeModule} setModule={setCodeModule} apiKey={session?.apiKey ?? null} />
           )}
           {page === "API Explorer" && <ApiExplorer />}
-          {page === "Check My Understanding" && <Quiz />}
+          {page === "From the Book" && <BookLink />}
+        {page === "Check My Understanding" && <Quiz />}
         </main>
       </div>
     </div>
