@@ -1,5 +1,34 @@
 # Verification
 
+## Current fixture container release (2026-12-06)
+
+The isolated Compose runner passed configuration, image builds, service readiness,
+HTTP/OpenAPI/Swagger smoke checks, **65 backend, 17 frontend and 7 browser tests**,
+with no skipped tests and successful owned-stack cleanup. Fourteen working captures
+are refreshed in `docs/screenshots/` and linked from the README. The mandatory
+screenshot hook checks live source/API content, quiz grading and at most one pixel
+of mobile overflow. Browser scenarios exercise threat selection, assessments,
+audit records and viewer write refusal.
+
+The assessment form now selects its initial design when the catalogue arrives
+after the form mounts, while preserving an explicit user selection. A component
+regression covers that loading sequence. The initial failed report and redacted
+logs are retained alongside the final evidence.
+
+Evidence: [`results.json`](../../../quality/ci-checks/p31-browser-release/results.json).
+Repeat from the project root:
+
+```bash
+python3 .github/scripts/compose_ci.py --project-id p31 --browser
+```
+
+The runner requires fixture authentication and never reads `.env`. This is
+source-fingerprinted, fixture-only worktree evidence, not clean-checkout reproduction,
+hosted Actions, live Azure, sustained-load measurement or independent security
+acceptance. Existing databases were preserved.
+
+## Historical native verification
+
 Verification was run natively on the build machine. Docker Compose was **not** run (see below).
 
 ## Environment and what was run

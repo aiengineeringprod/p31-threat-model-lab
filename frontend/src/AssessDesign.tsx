@@ -11,7 +11,8 @@ export default function AssessDesign({ apiKey, role, designs, onRecorded }: {
   designs: DesignSummary[];
   onRecorded: () => void;
 }) {
-  const [designId, setDesignId] = useState(designs[0]?.id ?? "");
+  const [selectedDesignId, setDesignId] = useState("");
+  const designId = selectedDesignId || designs[0]?.id || "";
   const [result, setResult] = useState<AssessmentView | null>(null);
   const [drafts, setDrafts] = useState<DraftView | null>(null);
   const [description, setDescription] = useState("Users upload documents and the assistant emails a summary.");

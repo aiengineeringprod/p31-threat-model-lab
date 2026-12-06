@@ -1,11 +1,11 @@
 // Captures the running UI into ../docs/screenshots. Run with: node scripts/screenshots.mjs
 // Requires the UI on P31_BASE_URL (default http://127.0.0.1:5231) and Chromium from Playwright.
-import { chromium } from "@playwright/test";
+import { chromium, expect } from "@playwright/test";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 
 const base = process.env.P31_BASE_URL || "http://127.0.0.1:5231";
-const out = resolve(dirname(fileURLToPath(import.meta.url)), "../../docs/screenshots");
+const out = process.env.P31_SCREENSHOT_DIR || resolve(dirname(fileURLToPath(import.meta.url)), "../../docs/screenshots");
 
 const browser = await chromium.launch();
 const shots = [];
@@ -13,7 +13,7 @@ const page = await browser.newPage({ viewport: { width: 1440, height: 1100 }, re
 await page.goto(base);
 
 async function shot(name, fullPage = true) {
-  await page.waitForTimeout(400);
+  await expect(page.locator("main h1")).toBeVisible();
   await page.screenshot({ path: `${out}/${name}.png`, fullPage });
   shots.push(name);
 }
@@ -57,7 +57,7 @@ await shot("about-project");
 await page.getByRole("button", { name: "Code Explained" }).click();
 await page.getByText("Read the code that is actually running").waitFor();
 await page.getByRole("tab", { name: "assessment.py" }).click();
-await page.waitForTimeout(500);
+await expect(page.locator(".source-code")).toContainText("def ");
 await shot("code-explained");
 
 await page.getByRole("button", { name: "Tools & Frameworks" }).click();
@@ -70,16 +70,25 @@ await shot("glossary");
 
 await page.getByRole("button", { name: "API Explorer" }).click();
 await page.getByRole("table", { name: "API operations" }).waitFor();
+await expect(page.getByRole("table", { name: "API operations" })).toContainText("/api/v1/assessments");
 await shot("api-explorer");
 
 await page.getByRole("button", { name: "Check My Understanding" }).click();
 await page.getByRole("heading", { name: "Check My Understanding" }).waitFor();
+const questions = page.locator("article.question");
+await expect(questions.nth(6)).toBeVisible();
+const count = await questions.count();
+expect(count).toBeGreaterThanOrEqual(7);
+for (let index = 0; index < count; index += 1) await questions.nth(index).getByRole("button").first().click();
+await page.getByRole("button", { name: `Check all ${count} answers` }).click();
+await expect(page.locator(".quiz-score[role='status']")).toContainText(`/ ${count} correct`);
 await shot("check-my-understanding");
 
 const phone = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce", isMobile: true, hasTouch: true });
 await phone.goto(base);
 await phone.getByRole("heading", { name: "Trust boundary diagram" }).waitFor();
-await phone.waitForTimeout(400);
+await expect(phone.locator("svg.dfd")).toBeVisible();
+expect(await phone.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
 await phone.screenshot({ path: `${out}/mobile-trust-boundaries.png`, fullPage: false });
 shots.push("mobile-trust-boundaries");
 

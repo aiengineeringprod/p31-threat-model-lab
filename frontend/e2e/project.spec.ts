@@ -1,4 +1,9 @@
 import { expect, test } from "@playwright/test";
+import { execFileSync } from "node:child_process";
+
+test.afterAll(() => {
+  execFileSync(process.execPath, ["scripts/screenshots.mjs"], { stdio: "pipe", env: process.env });
+});
 
 test("the trust-boundary diagram shows threat badges and lists a node's threats", async ({ page }) => {
   await page.goto("/");
@@ -41,7 +46,7 @@ test("the knowledge base lists pages in order and the quiz sits at the bottom of
   await page.goto("/");
   const labels = (await page.locator(".sidebar .nav-item").allInnerTexts()).map((label) => label.trim());
   const kb = labels.indexOf("About this Project");
-  expect(labels.slice(kb, kb + 5)).toEqual(["About this Project", "Code Explained", "Tools & Frameworks", "Term Glossary", "API Explorer"]);
+  expect(labels.slice(kb, kb + 6)).toEqual(["About this Project", "From the Book", "Code Explained", "Tools & Frameworks", "Term Glossary", "API Explorer"]);
   expect(labels[labels.length - 1]).toBe("Check My Understanding");
 });
 
@@ -55,7 +60,7 @@ test("check my understanding grades a track", async ({ page }) => {
     await questions.nth(index).getByRole("button").first().click();
   }
   await page.getByRole("button", { name: "Check all 7 answers" }).click();
-  await expect(page.getByRole("status")).toContainText("/ 7 correct");
+  await expect(page.locator(".quiz-score[role='status']")).toContainText("/ 7 correct");
 });
 
 test("the API explorer lists the live operations", async ({ page }) => {
